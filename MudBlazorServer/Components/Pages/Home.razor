@@ -66,6 +66,36 @@
 </MudPaper>
 <br />
 <MudPaper Style="width: 800px">
+    <MudStepper Vertical ShowResetButton>
+        <ChildContent>
+            @foreach (var step in ChecklistSteps)
+            {
+                <MudStep Title="@step.Name">@step.Description
+                      <MudPaper>
+                        <MudList T="ChecklistStepItem" SelectionMode="SelectionMode.MultiSelection" ReadOnly="false" CheckBoxColor="Color.Tertiary">
+                            <MudListSubheader>
+                                @step.Description
+                            </MudListSubheader>
+                            @foreach (var stepitem in step.ChecklistStepItems)
+                            {
+                                <MudListItem T="bool" Text="@stepitem.Name" >
+@*                                     OnClick="@(() => OnSelectItem(stepitem.Completed))" *@
+                                    <MudCheckBox Value="@stepitem.Completed">@stepitem.Name</MudCheckBox> 
+                                     <MudText>@stepitem.Description</MudText>
+                                </MudListItem> 
+                            }
+                        </MudList>
+                    </MudPaper>
+                </MudStep>
+            }
+        </ChildContent>
+        <CompletedContent>
+            Well done!!!
+        </CompletedContent>
+    </MudStepper>
+</MudPaper>
+<br />
+<MudPaper Style="width: 800px">
     <MudStepper Vertical @bind-ActiveIndex="_index" ShowResetButton>
         <ChildContent>
             @foreach (var step in _steps)
@@ -89,12 +119,14 @@
 
 <p>Current step index: @_index</p>
 @code {
+
+
     private DateTime? _date = DateTime.Today;
     public IReadOnlyCollection<string> SelectedValues = ["1. Automatic to do item: Disable AD user - Completed"];
     class ChecklistStepItem
     {
 
-        public Guid Id { get; set; }
+        public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
         public bool Completed { get; set; }
@@ -103,7 +135,7 @@
     }
     class ChecklistStep
     {
-        public Guid Id { get; set; }    
+        public int Id { get; set; }    
         public string Name { get; set; }
         public string Description { get; set; }
         public bool Completed { get; set; }
@@ -111,19 +143,63 @@
         public List<ChecklistStepItem> ChecklistStepItems { get; set; } = new List<ChecklistStepItem>();
     }
 
-    class Checklist
-    {
-        public List<ChecklistStep> ChecklistSteps { get; set; } = new List<ChecklistStep>();
 
-
-    }
+    private List<ChecklistStep> ChecklistSteps { get; set; } = new List<ChecklistStep>();
+    private List<ChecklistStepItem> SelectedChecklistStepItems1 { get; set; } = new List<ChecklistStepItem>();
 
     protected override Task OnInitializedAsync()
     {
-
+        CreateCheckList();
         return base.OnInitializedAsync();
     }
+    private List<ChecklistStepItem> CreateCheckListItems(int stepId)
+    {
+        bool isCompleted = stepId < 3;
 
+        List<ChecklistStepItem> items = new List<ChecklistStepItem>();
+        for (int i = 1; i <= 5; i++)
+        {
+            bool isAutomated = i < 1;
+            ChecklistStepItem item = new ChecklistStepItem() { Id = stepId * 10 + 1, Name = $"{stepId}.{i}. step item", Description = "step item description", IsAutomated = isAutomated, Completed = isCompleted };
+            items.Add(item);
+        }
+        return items;
+    }
+    private void OnSelectItem(bool completed)
+    {
+        completed = !completed;
+
+    }
+    private void CreateCheckList()
+    {
+        ChecklistStep step1 = new ChecklistStep() { Id = 1, Name = "Part1-Deinze-Lorch", Description = "First step for Deinze & Lorch" };
+        step1.ChecklistStepItems = CreateCheckListItems(step1.Id);
+        var selecteditemsstep1 = step1.ChecklistStepItems.Where(i => i.Completed).ToList();
+        //Dictionary d<int,int> = new Dictionary<int,int>();
+        SelectedChecklistStepItems1 = selecteditemsstep1;
+        ChecklistSteps.Add(step1);
+
+        ChecklistStep step2 = new ChecklistStep() { Id = 2, Name = "Part2 - Deinze", Description = "Second step for Deinze" };
+        step2.ChecklistStepItems = CreateCheckListItems(step2.Id);
+        ChecklistSteps.Add(step2);
+
+        ChecklistStep step3 = new ChecklistStep() { Id = 3, Name = "Part3 - Deinze ProjEng", Description = "Third step for Deinze Proj Eng" };
+        step3.ChecklistStepItems = CreateCheckListItems(step3.Id);
+        ChecklistSteps.Add(step3);
+
+        ChecklistStep step4 = new ChecklistStep() { Id = 4, Name = "Part4 - All Offices", Description = "Forth step All offices" };
+        step4.ChecklistStepItems = CreateCheckListItems(step4.Id);
+        ChecklistSteps.Add(step4);
+
+        ChecklistStep step5 = new ChecklistStep() { Id = 5, Name = "Part5 - All Offices", Description = "Fifth step All Offices" };
+        step5.ChecklistStepItems = CreateCheckListItems(step5.Id);
+        ChecklistSteps.Add(step5);
+
+        ChecklistStep step6 = new ChecklistStep() { Id = 5, Name = "Part6 - All Offices", Description = "Sixt step All Offices" };
+        step5.ChecklistStepItems = CreateCheckListItems(step6.Id);
+        ChecklistSteps.Add(step6);
+        StateHasChanged();
+    }
     List<string> _steps = new() { "First", "Second" ,"Third"};
     int _index;
 
