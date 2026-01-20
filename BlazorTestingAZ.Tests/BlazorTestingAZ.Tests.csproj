@@ -34,6 +34,10 @@
 		<ProjectReference Include="..\BlazorTestingAZ\BlazorTestingAZ.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="End2EndTesting\Helpers\" />
+	</ItemGroup>
+
 	<!--
 	Automatically copied when Sdk="Microsoft.NET.Sdk.Razor" 
 	<ItemGroup>
